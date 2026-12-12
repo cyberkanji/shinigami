@@ -224,14 +224,6 @@ as a no-op, and the second is the bug.
 ║                                                                                                                   ║
 ║                                                                                                                   ║
 ║                                                                                                                   ║
-║                                                                                                                   ║
-║                                                                                                                   ║
-║                                                                                                                   ║
-║                                                                                                                   ║
-║                                                                                                                   ║
-║                                                                                                                   ║
-║                                                                                                                   ║
-║                                                                                                                   ║
 ║ +7 edges   0x00222004   48 bytes                                                                                  ║
 ║ +2 edges   0x0022A00C   12 bytes                                                                                  ║
 ║ +5 edges   0x0022E010   64 bytes                                                                                  ║
@@ -382,7 +374,7 @@ signatures rather than one per unrolled store.
   up as `entry-failed` and are refused, not reported.
 - **Entry paths are shallow.** Most of what is installed in
   `System32\drivers` initialises far more code than one control request
-  executes, and 471 of 475 images in the scan below never finish `DriverEntry`
+  executes, and 472 of 475 images in the scan below never finish `DriverEntry`
   inside the budget. Network stacks loop on `RtlQueryFeatureConfiguration`;
   class drivers stall in `ClassInitializeEx`. That is a harness limitation, not
   a clean bill of health.
@@ -411,9 +403,10 @@ whose entry point is not `DriverEntry` at all.
 | driver | ioctls | candidates | entry status |
 |---|---|---|---|
 | `beep.sys` | 1 | 1 | STATUS_INVALID_PARAMETER (0xC000000D) |
-| `nvhda64v.sys` | 3 | 18 | STATUS_SUCCESS (0x00000000) |
+| `nvhda64v.sys` | 3 | 62 | STATUS_SUCCESS (0x00000000) |
+| `rasacd.sys` | 1 | 2 | STATUS_NOT_IMPLEMENTED (0xC0000002) |
 
-2 of 475 images expose an IOCTL surface that survives distinction. Every other
+3 of 475 images expose an IOCTL surface that survives distinction. Every other
 image either has no device-control handler, no distinguishable code, or never
 finishes `DriverEntry` inside the budget.
 
@@ -422,7 +415,7 @@ A full campaign against each of the three targets below:
 | target | executions | edges | corpus | signatures |
 |---|---|---|---|---|
 | `beep.sys` | 20,002 | 11 | 6 | 0 |
-| `nvhda64v.sys` | 20,065 | 27 | 9 | 1 |
+| `nvhda64v.sys` | 30,065 | 27 | 9 | 1 |
 | `tests/testdrv.dll` | 20,030 | 29 | 15 | 5 |
 
 `beep.sys` returns `STATUS_PENDING (0x103)` for `IOCTL_BEEP_SET`, which is the
