@@ -424,8 +424,9 @@ documented behaviour of that handler and a full round trip through
 
 `nvhda64v.sys` reaches a handler that dereferences a pointer it never
 validated: one input byte of `00` under `0x00264800` gets a read of 8 bytes at
-`0x69`, at image rva `0x1312A`. It reproduces on a second engine, minimises from
-8 bytes to 1, and is the only signature on the page.
+`0x69`, at image rva `0x1312A`, signature `memory-fault@0x13000:1`. It
+reproduces on a second engine, minimises from 8 bytes to 1, and is the only
+signature on the page.
 
 `tests/testdrv.dll` is the only target with bugs planted on purpose, and it is a
 fixture: five signatures for two bugs is the dedup rule working, not a
